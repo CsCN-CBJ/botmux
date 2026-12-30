@@ -90,3 +90,11 @@ export async function replyToQqC2cMessage(
 export function logQqApiFailure(scope: string, error: unknown): void {
   logger.warn(`[qq] ${scope}: ${error instanceof Error ? error.message : String(error)}`);
 }
+
+export async function sendQqPrivateMessage(credentials: QqBotCredentials, openId: string, content: string): Promise<string> {
+  const data = await qqRequest(credentials, `/v2/users/${encodeURIComponent(openId)}/messages`, {
+    content, msg_type: 0,
+  });
+  if (typeof data?.id !== 'string' || !data.id) throw new Error('QQ delivery was not confirmed');
+  return data.id;
+}
